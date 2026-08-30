@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness App</title>
+<style>
+  :root{
+    --bg:#f4f6fb;
+    --bg-alt:#ffffff;
+    --text:#101828;
+    --text-soft:#5b6472;
+    --card:#ffffff;
+    --border:#e7eaf3;
+    --shadow:0 10px 30px rgba(20,20,50,0.08);
+    --primary:#6c5ce7;
+    --primary-2:#00d2a8;
+    --accent:#ff6b6b;
+    --accent-2:#ffb84c;
+    --radius:18px;
+    --nav-h:70px;
+    --grad-1: linear-gradient(135deg,#6c5ce7 0%, #00d2a8 100%);
+    --grad-2: linear-gradient(135deg,#ff6b6b 0%, #ffb84c 100%);
+    --grad-3: linear-gradient(135deg,#4facfe 0%, #00f2fe 100%);
+    --grad-4: linear-gradient(135deg,#a18cd1 0%, #fbc2eb 100%);
+  }
+  [data-theme="dark"]{
+    --bg:#0f1220;
+    --bg-alt:#161a2c;
+    --text:#f1f3fb;
+    --text-soft:#a3a9c2;
+    --card:#1b1f34;
+    --border:#2a2f4a;
+    --shadow:0 10px 30px rgba(0,0,0,0.45);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    transition:background .3s ease, color .3s ease;
+    min-height:100vh;
+    padding-top:var(--nav-h);
+  }
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  ::selection{background:var(--primary);color:#fff;}
+
+  /* ---------- NAVBAR ---------- */
+  .navbar{
+    position:fixed;top:0;left:0;right:0;height:var(--nav-h);
+    background:var(--bg-alt);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;z-index:1000;
+    box-shadow:0 2px 12px rgba(0,0,0,0.04);
+  }
+  .nav-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;}
+  .nav-logo .logo-emoji{
+    width:38px;height:38px;border-radius:12px;background:var(--grad-1);
+    display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  }
+  .nav-links{display:flex;gap:6px;list-style:none;margin:0;padding:0;}
+  .nav-links a{
+    padding:10px 16px;border-radius:10px;font-weight:600;color:var(--text-soft);
+    transition:.25s;font-size:.95rem;
+  }
+  .nav-links a:hover, .nav-links a.active{
+    background:var(--bg);color:var(--primary);
+  }
+  .nav-right{display:flex;align-items:center;gap:14px;}
+  .theme-toggle{
+    width:52px;height:28px;border-radius:20px;border:none;
+    background:var(--grad-1);position:relative;padding:0;
+  }
+  .theme-toggle .knob{
+    position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+    background:#fff;transition:.3s;display:flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  [data-theme="dark"] .theme-toggle .knob{left:27px;}
+  .hamburger{
+    display:none;flex-direction:column;gap:5px;background:none;border:none;padding:6px;
+  }
+  .hamburger span{width:24px;height:3px;background:var(--text);border-radius:3px;transition:.3s;}
+  .hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg);}
+  .hamburger.open span:nth-child(2){opacity:0;}
+  .hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg);}
+
+  .mobile-menu{
+    display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:var(--bg-alt);
+    border-bottom:1px solid var(--border);flex-direction:column;padding:10px 20px 20px;
+    z-index:999;box-shadow:var(--shadow);
+  }
+  .mobile-menu.open{display:flex;animation:slideDown .25s ease;}
+  .mobile-menu a{padding:14px 6px;border-bottom:1px solid var(--border);font-weight:600;color:var(--text);}
+  .mobile-menu a:last-child{border-bottom:none;}
+
+  @keyframes slideDown{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes pop{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+
+  .section{max-width:1200px;margin:0 auto;padding:50px 24px;}
+  .section-title{font-size:1.6rem;font-weight:800;margin:0 0 6px;}
+  .section-sub{color:var(--text-soft);margin:0 0 26px;font-size:.98rem;}
+  .fade-in{animation:fadeUp .6s ease both;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    max-width:1200px;margin:0 auto;padding:50px 24px 20px;
+    display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;
+  }
+  .hero-text h1{font-size:2.2rem;margin:0 0 10px;font-weight:800;}
+  .hero-text p{color:var(--text-soft);font-size:1.05rem;margin:0 0 26px;max-width:480px;}
+  .btn{
+    border:none;border-radius:14px;padding:14px 26px;font-weight:700;font-size:1rem;
+    transition:transform .2s ease, box-shadow .2s ease;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-primary{background:var(--grad-1);color:#fff;box-shadow:0 10px 25px rgba(108,92,231,.35);}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(108,92,231,.45);}
+  .btn-outline{background:transparent;border:2px solid var(--border);color:var(--text);}
+  .btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+  .btn-sm{padding:10px 18px;font-size:.9rem;border-radius:10px;}
+  .btn-block{width:100%;justify-content:center;}
+
+  .hero-illus{
+    position:relative;height:280px;display:flex;align-items:center;justify-content:center;
+  }
+  .illus-blob{
+    position:absolute;width:230px;height:230px;border-radius:50%;
+    background:var(--grad-1);opacity:.18;filter:blur(10px);
+  }
+  .illus-ring{
+    width:190px;height:190px;border-radius:50%;border:14px solid transparent;
+    border-image:var(--grad-1) 1;position:relative;display:flex;align-items:center;justify-content:center;
+    animation:floaty 4s ease-in-out infinite;
+  }
+  .illus-ring .core{
+    width:120px;height:120px;border-radius:50%;background:var(--card);
+    box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:3rem;
+  }
+  .illus-chip{
+    position:absolute;background:var(--card);border-radius:14px;box-shadow:var(--shadow);
+    padding:10px 14px;font-weight:700;font-size:.85rem;display:flex;align-items:center;gap:6px;
+    animation:floaty 5s ease-in-out infinite;
+  }
+  .illus-chip.c1{top:10px;left:0;}
+  .illus-chip.c2{bottom:10px;right:0;animation-delay:1s;}
+  .illus-chip.c3{top:50%;right:-10px;animation-delay:2s;}
+
+  /* ---------- STAT CARDS ---------- */
+  .grid{display:grid;gap:20px;}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px;box-shadow:var(--shadow);transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(20,20,50,0.14);}
+
+  .stat-card{display:flex;flex-direction:column;gap:14px;}
+  .stat-top{display:flex;align-items:center;justify-content:space-between;}
+  .stat-icon{
+    width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;color:#fff;
+  }
+  .stat-icon.steps{background:var(--grad-1);}
+  .stat-icon.cal{background:var(--grad-2);}
+  .stat-icon.active{background:var(--grad-3);}
+  .stat-icon.water{background:var(--grad-4);}
+  .stat-percent{font-weight:800;font-size:.85rem;color:var(--primary);}
+  .stat-value{font-size:1.5rem;font-weight:800;}
+  .stat-target{color:var(--text-soft);font-size:.85rem;margin-top:-8px;}
+  .progress-track{width:100%;height:10px;border-radius:10px;background:var(--bg);overflow:hidden;}
+  .progress-fill{height:100%;border-radius:10px;transition:width .6s ease;background:var(--grad-1);}
+
+  /* ---------- WORKOUTS ---------- */
+  .workout-card{display:flex;flex-direction:column;gap:12px;}
+  .workout-top{display:flex;align-items:center;gap:14px;}
+  .workout-emoji{
+    width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:1.6rem;background:var(--bg);
+  }
+  .workout-name{font-weight:800;font-size:1.05rem;}
+  .workout-meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--text-soft);font-size:.85rem;}
+  .badge{
+    background:var(--bg);padding:4px 10px;border-radius:20px;font-weight:600;font-size:.78rem;
+  }
+
+  /* ---------- WEEKLY CHART ---------- */
+  .chart-card{padding:30px 22px;}
+  .chart{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:10px;height:220px;margin-top:20px;
+  }
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px;}
+  .bar{
+    width:60%;max-width:38px;border-radius:10px 10px 4px 4px;background:var(--grad-1);
+    transition:height .8s ease;position:relative;
+  }
+  .bar-label{font-size:.8rem;color:var(--text-soft);font-weight:600;}
+  .bar-val{font-size:.72rem;color:var(--text-soft);}
+
+  /* ---------- GOALS ---------- */
+  .goal-card{display:flex;align-items:center;gap:16px;}
+  .goal-ring{position:relative;width:70px;height:70px;flex-shrink:0;}
+  .goal-ring svg{transform:rotate(-90deg);}
+  .goal-ring .ring-bg{fill:none;stroke:var(--border);stroke-width:8;}
+  .goal-ring .ring-fg{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s ease;}
+  .goal-ring .ring-text{
+    position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:.85rem;
+  }
+  .goal-info h4{margin:0 0 4px;font-size:1rem;}
+  .goal-info p{margin:0;color:var(--text-soft);font-size:.85rem;}
+
+  /* ---------- QUICK ACTIONS ---------- */
+  .qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .qa-btn{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:700;font-size:.9rem;
+    color:var(--text);box-shadow:var(--shadow);transition:.25s;
+  }
+  .qa-btn:hover{transform:translateY(-4px);border-color:var(--primary);}
+  .qa-emoji{font-size:1.6rem;}
+
+  /* ---------- PROFILE ---------- */
+  .profile-card{display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+  .avatar{
+    width:90px;height:90px;border-radius:50%;background:var(--grad-1);display:flex;align-items:center;
+    justify-content:center;font-size:2.2rem;color:#fff;font-weight:800;flex-shrink:0;
+  }
+  .profile-info{flex:1;min-width:200px;}
+  .profile-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .profile-name{font-size:1.3rem;font-weight:800;}
+  .edit-name-input{
+    font-size:1.1rem;font-weight:700;padding:6px 10px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg);color:var(--text);display:none;
+  }
+  .icon-btn{
+    background:var(--bg);border:1px solid var(--border);border-radius:8px;width:34px;height:34px;
+    display:flex;align-items:center;justify-content:center;font-size:.95rem;color:var(--text-soft);
+  }
+  .icon-btn:hover{color:var(--primary);border-color:var(--primary);}
+  .profile-level{color:var(--text-soft);margin:4px 0 14px;}
+  .profile-stats{display:flex;gap:26px;flex-wrap:wrap;}
+  .profile-stats div{text-align:left;}
+  .profile-stats strong{display:block;font-size:1.2rem;}
+  .profile-stats span{color:var(--text-soft);font-size:.82rem;}
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(10,12,25,0.55);display:none;align-items:center;justify-content:center;
+    z-index:2000;padding:20px;backdrop-filter:blur(3px);
+  }
+  .modal-overlay.open{display:flex;animation:fadeUp .25s ease;}
+  .modal{
+    background:var(--card);border-radius:20px;max-width:420px;width:100%;padding:28px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);animation:pop .25s ease;position:relative;
+  }
+  .modal-close{
+    position:absolute;top:16px;right:16px;background:var(--bg);border:none;width:34px;height:34px;
+    border-radius:50%;font-size:1.1rem;color:var(--text-soft);
+  }
+  .modal h3{margin:0 0 4px;font-size:1.3rem;}
+  .modal .modal-meta{color:var(--text-soft);margin-bottom:20px;font-size:.9rem;}
+  .timer-display{
+    font-size:3rem;font-weight:800;text-align:center;margin:16px 0;font-variant-numeric:tabular-nums;
+    background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .timer-controls{display:flex;gap:10px;justify-content:center;margin-top:10px;}
+
+  /* ---------- TOAST ---------- */
+  .toast-wrap{
+    position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:3000;
+    max-width:calc(100% - 48px);
+  }
+  .toast{
+    background:var(--card);border:1px solid var(--border);border-left:5px solid var(--primary);
+    padding:14px 18px;border-radius:12px;box-shadow:var(--shadow);font-weight:600;font-size:.9rem;
+    animation:slideIn .3s ease, fadeOutToast .3s ease 2.7s forwards;min-width:220px;
+  }
+  @keyframes slideIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+  @keyframes fadeOutToast{to{opacity:0;transform:translateX(40px);}}
+
+  footer{text-align:center;padding:30px;color:var(--text-soft);font-size:.85rem;}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:1024px){
+    .grid-4{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;}
+    .hero-illus{order:-1;height:220px;}
+    .grid-3{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:768px){
+    .nav-links{display:none;}
+    .hamburger{display:flex;}
+    .grid-4{grid-template-columns:repeat(2,1fr);}
+    .grid-2{grid-template-columns:1fr;}
+    .qa-grid{grid-template-columns:repeat(2,1fr);}
+    .hero-text h1{font-size:1.7rem;}
+  }
+  @media (max-width:480px){
+    .grid-3{grid-template-columns:1fr;}
+    .grid-4{grid-template-columns:repeat(2,1fr);}
+    .section{padding:36px 16px;}
+    .hero{padding:36px 16px 10px;}
+    .profile-card{flex-direction:column;text-align:center;}
+    .profile-stats{justify-content:center;}
+    .chart{height:170px;}
+  }
+  @media (max-width:360px){
+    .qa-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-4{grid-template-columns:1fr 1fr;}
+    .timer-display{font-size:2.3rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo"><span class="logo-emoji">💪</span> Fitness App</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#dashboard" class="nav-link active">Dashboard</a></li>
+    <li><a href="#workouts" class="nav-link">Workouts</a></li>
+    <li><a href="#progress" class="nav-link">Progress</a></li>
+    <li><a href="#profile" class="nav-link">Profile</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span class="knob">🌙</span></button>
+    <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#dashboard" class="nav-link">Dashboard</a>
+  <a href="#workouts" class="nav-link">Workouts</a>
+  <a href="#progress" class="nav-link">Progress</a>
+  <a href="#profile" class="nav-link">Profile</a>
+</div>
+
+<!-- HERO / DASHBOARD -->
+<section class="hero" id="dashboard">
+  <div class="hero-text fade-in">
+    <h1 id="greeting">Good Morning! 💪</h1>
+    <p>Stay consistent, stay strong. Every rep counts toward the best version of you.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="startWorkoutHero">🏋️ Start Workout</button>
+      <button class="btn btn-outline" id="logWorkoutHero">📋 View Workouts</button>
+    </div>
+  </div>
+  <div class="hero-illus fade-in">
+    <div class="illus-blob"></div>
+    <div class="illus-ring"><div class="core">🔥</div></div>
+    <div class="illus-chip c1">❤️ 128 bpm</div>
+    <div class="illus-chip c2">👟 6,540 steps</div>
+    <div class="illus-chip c3">⏱️ 32 min</div>
+  </div>
+</section>
+
+<!-- DAILY STATS -->
+<section class="section" id="stats">
+  <h2 class="section-title fade-in">Today's Stats</h2>
+  <p class="section-sub fade-in">Keep an eye on your daily activity</p>
+  <div class="grid grid-4">
+    <div class="card stat-card fade-in">
+      <div class="stat-top"><div class="stat-icon steps">👟</div><span class="stat-percent" id="stepsPercent">0%</span></div>
+      <div class="stat-value" id="stepsValue">0</div>
+      <div class="stat-target">Goal: 10,000 steps</div>
+      <div class="progress-track"><div class="progress-fill" id="stepsBar" style="width:0%"></div></div>
+    </div>
+    <div class="card stat-card fade-in">
+      <div class="stat-top"><div class="stat-icon cal">🔥</div><span class="stat-percent" id="calPercent">0%</span></div>
+      <div class="stat-value" id="calValue">0</div>
+      <div class="stat-target">Goal: 600 kcal</div>
+      <div class="progress-track"><div class="progress-fill" id="calBar" style="width:0%;background:var(--grad-2);"></div></div>
+    </div>
+    <div class="card stat-card fade-in">
+      <div class="stat-top"><div class="stat-icon active">⏱️</div><span class="stat-percent" id="activePercent">0%</span></div>
+      <div class="stat-value" id="activeValue">0 min</div>
+      <div class="stat-target">Goal: 60 min</div>
+      <div class="progress-track"><div class="progress-fill" id="activeBar" style="width:0%;background:var(--grad-3);"></div></div>
+    </div>
+    <div class="card stat-card fade-in">
+      <div class="stat-top"><div class="stat-icon water">💧</div><span class="stat-percent" id="waterPercent">0%</span></div>
+      <div class="stat-value" id="waterValue">0 L</div>
+      <div class="stat-target">Goal: 2.5 L</div>
+      <div class="progress-track"><div class="progress-fill" id="waterBar" style="width:0%;background:var(--grad-4);"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKOUTS -->
+<section class="section" id="workouts">
+  <h2 class="section-title fade-in">Workouts</h2>
+  <p class="section-sub fade-in">Pick a plan and get moving</p>
+  <div class="grid grid-4" id="workoutGrid"></div>
+</section>
+
+<!-- WEEKLY PROGRESS -->
+<section class="section" id="progress">
+  <h2 class="section-title fade-in">Weekly Progress</h2>
+  <p class="section-sub fade-in">Your activity over the last 7 days</p>
+  <div class="card chart-card fade-in">
+    <div class="chart" id="weekChart"></div>
+  </div>
+</section>
+
+<!-- GOALS -->
+<section class="section" id="goals">
+  <h2 class="section-title fade-in">Goals</h2>
+  <p class="section-sub fade-in">Track how close you are to hitting your targets</p>
+  <div class="grid grid-4" id="goalsGrid"></div>
+</section>
+
+<!-- QUICK ACTIONS -->
+<section class="section" id="actions">
+  <h2 class="section-title fade-in">Quick Actions</h2>
+  <p class="section-sub fade-in">Log activity in one tap</p>
+  <div class="qa-grid">
+    <button class="qa-btn fade-in" id="qaLogWorkout"><span class="qa-emoji">📋</span>Log Workout</button>
+    <button class="qa-btn fade-in" id="qaAddWater"><span class="qa-emoji">💧</span>Add Water</button>
+    <button class="qa-btn fade-in" id="qaAddSteps"><span class="qa-emoji">👟</span>Add Steps</button>
+    <button class="qa-btn fade-in" id="qaTrackCal"><span class="qa-emoji">🔥</span>Track Calories</button>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section class="section" id="profile">
+  <h2 class="section-title fade-in">Profile</h2>
+  <p class="section-sub fade-in">Your fitness identity</p>
+  <div class="card profile-card fade-in">
+    <div class="avatar" id="avatarInitial">A</div>
+    <div class="profile-info">
+      <div class="profile-name-row">
+        <span class="profile-name" id="profileName">Alex</span>
+        <input type="text" class="edit-name-input" id="editNameInput" maxlength="20">
+        <button class="icon-btn" id="editNameBtn" aria-label="Edit name">✏️</button>
+      </div>
+      <p class="profile-level">🏆 Intermediate Fitness Level</p>
+      <div class="profile-stats">
+        <div><strong id="workoutsCompleted">24</strong><span>Workouts</span></div>
+        <div><strong id="totalMinutes">860</strong><span>Active Min</span></div>
+        <div><strong id="currentStreak">5</strong><span>Day Streak 🔥</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Fitness App — Built for a stronger you.</footer>
+
+<!-- WORKOUT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <h3 id="modalTitle">Full Body Workout</h3>
+    <p class="modal-meta" id="modalMeta">Intermediate · 30 min · ~280 kcal</p>
+    <div class="timer-display" id="timerDisplay">30:00</div>
+    <div class="timer-controls">
+      <button class="btn btn-primary btn-sm" id="timerStart">▶ Start</button>
+      <button class="btn btn-outline btn-sm" id="timerPause">⏸ Pause</button>
+      <button class="btn btn-outline btn-sm" id="timerReset">↺ Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- THEME ---------------- */
+  var root = document.documentElement;
+  var themeToggle = document.getElementById('themeToggle');
+  function applyTheme(t){
+    root.setAttribute('data-theme', t);
+    themeToggle.querySelector('.knob').textContent = t === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('fa_theme', t);
+  }
+  applyTheme(localStorage.getItem('fa_theme') || 'light');
+  themeToggle.addEventListener('click', function(){
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------------- MOBILE MENU ---------------- */
+  var hamburger = document.getElementById('hamburger');
+  var mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', function(){
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  document.querySelectorAll('.mobile-menu a').forEach(function(a){
+    a.addEventListener('click', function(){
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  /* ---------------- SMOOTH SCROLL + ACTIVE NAV ---------------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(link){
+    link.addEventListener('click', function(e){
+      e.preventDefault();
+      var target = document.querySelector(this.getAttribute('href'));
+      if(target){
+        window.scrollTo({top: target.offsetTop - 60, behavior:'smooth'});
+      }
+    });
+  });
+  var sectionIds = ['dashboard','workouts','progress','goals','profile'];
+  var sections = sectionIds.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  var navAnchors = document.querySelectorAll('.nav-link');
+  function updateActiveNav(){
+    var currentId = sections.length ? sections[0].id : '';
+    sections.forEach(function(sec){
+      if(window.scrollY >= sec.offsetTop - 100) currentId = sec.id;
+    });
+    navAnchors.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav);
+
+  /* ---------------- GREETING ---------------- */
+  var hour = new Date().getHours();
+  var greetingEl = document.getElementById('greeting');
+  if(hour < 12) greetingEl.textContent = 'Good Morning! 💪';
+  else if(hour < 18) greetingEl.textContent = 'Good Afternoon! 🔥';
+  else greetingEl.textContent = 'Good Evening! 🌙';
+
+  /* ---------------- TOASTS ---------------- */
+  function showToast(msg){
+    var wrap = document.getElementById('toastWrap');
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    wrap.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 3000);
+  }
+
+  /* ---------------- STATE / PERSISTENCE ---------------- */
+  var GOALS = { steps:10000, cal:600, active:60, water:2.5 };
+  var defaultState = { steps:6540, cal:340, active:32, water:1.4, workouts:24, minutes:860, streak:5, name:'Alex' };
+  var state = {};
+  for(var k in defaultState){ state[k] = defaultState[k]; }
+  try{
+    var saved = JSON.parse(localStorage.getItem('fa_state') || 'null');
+    if(saved){
+      for(var key in saved){ state[key] = saved[key]; }
+    }
+  }catch(e){ /* ignore corrupt data */ }
+
+  function saveState(){
+    localStorage.setItem('fa_state', JSON.stringify(state));
+  }
+
+  function pct(val, goal){ return Math.max(0, Math.min(100, Math.round((val/goal)*100))); }
+
+  function renderStats(){
+    document.getElementById('stepsValue').textContent = state.steps.toLocaleString();
+    document.getElementById('calValue').textContent = state.cal;
+    document.getElementById('activeValue').textContent = state.active + ' min';
+    document.getElementById('waterValue').textContent = state.water.toFixed(1) + ' L';
+
+    var sp = pct(state.steps, GOALS.steps);
+    var cp = pct(state.cal, GOALS.cal);
+    var ap = pct(state.active, GOALS.active);
+    var wp = pct(state.water, GOALS.water);
+
+    document.getElementById('stepsPercent').textContent = sp + '%';
+    document.getElementById('calPercent').textContent = cp + '%';
+    document.getElementById('activePercent').textContent = ap + '%';
+    document.getElementById('waterPercent').textContent = wp + '%';
+
+    document.getElementById('stepsBar').style.width = sp + '%';
+    document.getElementById('calBar').style.width = cp + '%';
+    document.getElementById('activeBar').style.width = ap + '%';
+    document.getElementById('waterBar').style.width = wp + '%';
+
+    renderGoals();
+  }
+
+  /* ---------------- GOALS (ring progress) ---------------- */
+  var goalDefs = [
+    { key:'steps', label:'Daily Steps', unit:'steps', color:'#6c5ce7' },
+    { key:'cal', label:'Calories', unit:'kcal', color:'#ff6b6b' },
+    { key:'active', label:'Workout Minutes', unit:'min', color:'#4facfe' },
+    { key:'water', label:'Water', unit:'L', color:'#a18cd1' }
+  ];
+  var goalsGrid = document.getElementById('goalsGrid');
+  function ringSVG(percent, color, id){
+    var r = 27, c = 2*Math.PI*r;
+    var offset = c - (percent/100)*c;
+    return '<svg width="70" height="70" viewBox="0 0 70 70">' +
+      '<circle class="ring-bg" cx="35" cy="35" r="'+r+'"></circle>' +
+      '<circle class="ring-fg" id="'+id+'" cx="35" cy="35" r="'+r+'" stroke="'+color+'" stroke-dasharray="'+c+'" stroke-dashoffset="'+offset+'"></circle>' +
+      '</svg>';
+  }
+  function renderGoals(){
+    goalsGrid.innerHTML = '';
+    goalDefs.forEach(function(g){
+      var value = state[g.key];
+      var goalVal = GOALS[g.key];
+      var p = pct(value, goalVal);
+      var card = document.createElement('div');
+      card.className = 'card goal-card fade-in';
+      var displayVal = (g.key === 'water') ? value.toFixed(1) : value;
+      card.innerHTML =
+        '<div class="goal-ring">' + ringSVG(p, g.color, 'ring-'+g.key) + '<div class="ring-text">'+p+'%</div></div>' +
+        '<div class="goal-info"><h4>'+g.label+'</h4><p>'+ displayVal +' / '+goalVal+' '+g.unit+'</p></div>';
+      goalsGrid.appendChild(card);
+    });
+  }
+
+  /* ---------------- WORKOUTS ---------------- */
+  var workouts = [
+    { name:'Full Body Workout', emoji:'🏋️', difficulty:'Intermediate', duration:30, calories:280 },
+    { name:'Cardio Blast', emoji:'🏃', difficulty:'Advanced', duration:20, calories:250 },
+    { name:'Strength Training', emoji:'🏋️‍♀️', difficulty:'Intermediate', duration:40, calories:320 },
+    { name:'Morning Yoga', emoji:'🧘', difficulty:'Beginner', duration:25, calories:120 }
+  ];
+  var workoutGrid = document.getElementById('workoutGrid');
+  workouts.forEach(function(w, i){
+    var card = document.createElement('div');
+    card.className = 'card workout-card fade-in';
+    card.innerHTML =
+      '<div class="workout-top"><div class="workout-emoji">'+w.emoji+'</div><div><div class="workout-name">'+w.name+'</div>' +
+      '<div class="workout-meta"><span class="badge">'+w.difficulty+'</span><span class="badge">⏱ '+w.duration+' min</span><span class="badge">🔥 '+w.calories+' kcal</span></div></div></div>' +
+      '<button class="btn btn-primary btn-block start-workout-btn" data-index="'+i+'">Start</button>';
+    workoutGrid.appendChild(card);
+  });
+
+  /* ---------------- WORKOUT MODAL + TIMER ---------------- */
+  var modalOverlay = document.getElementById('modalOverlay');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalMeta = document.getElementById('modalMeta');
+  var timerDisplay = document.getElementById('timerDisplay');
+  var timerInterval = null;
+  var remainingSeconds = 0;
+  var totalSeconds = 0;
+
+  function formatTime(sec){
+    var m = Math.floor(sec/60).toString().padStart(2,'0');
+    var s = (sec%60).toString().padStart(2,'0');
+    return m + ':' + s;
+  }
+
+  function openWorkoutModal(index){
+    var w = workouts[index];
+    modalTitle.textContent = w.name;
+    modalMeta.textContent = w.difficulty + ' · ' + w.duration + ' min · ~' + w.calories + ' kcal';
+    totalSeconds = w.duration * 60;
+    remainingSeconds = totalSeconds;
+    timerDisplay.textContent = formatTime(remainingSeconds);
+    clearInterval(timerInterval);
+    timerInterval = null;
+    modalOverlay.classList.add('open');
+  }
+  function closeModal(){
+    modalOverlay.classList.remove('open');
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', function(e){ if(e.target === modalOverlay) closeModal(); });
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.start-workout-btn');
+    if(btn){ openWorkoutModal(parseInt(btn.dataset.index, 10)); }
+  });
+  document.getElementById('startWorkoutHero').addEventListener('click', function(){ openWorkoutModal(0); });
+  document.getElementById('logWorkoutHero').addEventListener('click', function(){
+    window.scrollTo({top: document.getElementById('workouts').offsetTop - 60, behavior:'smooth'});
+  });
+
+  document.getElementById('timerStart').addEventListener('click', function(){
+    if(timerInterval) return;
+    if(remainingSeconds <= 0) return;
+    timerInterval = setInterval(function(){
+      remainingSeconds--;
+      timerDisplay.textContent = formatTime(remainingSeconds);
+      if(remainingSeconds <= 0){
+        clearInterval(timerInterval);
+        timerInterval = null;
+        showToast('🎉 Workout complete! Great job.');
+        state.workouts += 1;
+        state.minutes += Math.round(totalSeconds/60);
+        state.active = Math.min(GOALS.active, state.active + Math.round(totalSeconds/60));
+        saveState();
+        renderStats();
+        renderProfile();
+      }
+    }, 1000);
+  });
+  document.getElementById('timerPause').addEventListener('click', function(){
+    clearInterval(timerInterval);
+    timerInterval = null;
+  });
+  document.getElementById('timerReset').addEventListener('click', function(){
+    clearInterval(timerInterval);
+    timerInterval = null;
+    remainingSeconds = totalSeconds;
+    timerDisplay.textContent = formatTime(remainingSeconds);
+  });
+
+  /* ---------------- WEEKLY CHART ---------------- */
+  var weekData = [
+    { day:'Mon', val:65 }, { day:'Tue', val:80 }, { day:'Wed', val:45 },
+    { day:'Thu', val:90 }, { day:'Fri', val:70 }, { day:'Sat', val:55 }, { day:'Sun', val:38 }
+  ];
+  var weekChart = document.getElementById('weekChart');
+  weekData.forEach(function(d){
+    var col = document.createElement('div');
+    col.className = 'bar-col';
+    col.innerHTML = '<span class="bar-val">'+d.val+'%</span><div class="bar" style="height:0%"></div><span class="bar-label">'+d.day+'</span>';
+    weekChart.appendChild(col);
+    var barEl = col.querySelector('.bar');
+    setTimeout(function(){ barEl.style.height = d.val + '%'; }, 150);
+  });
+
+  /* ---------------- QUICK ACTIONS ---------------- */
+  document.getElementById('qaAddWater').addEventListener('click', function(){
+    state.water = Math.round((state.water + 0.25) * 100) / 100;
+    saveState(); renderStats();
+    showToast('💧 Added 0.25L of water');
+  });
+  document.getElementById('qaAddSteps').addEventListener('click', function(){
+    state.steps += 500;
+    saveState(); renderStats();
+    showToast('👟 Added 500 steps');
+  });
+  document.getElementById('qaTrackCal').addEventListener('click', function(){
+    state.cal += 50;
+    saveState(); renderStats();
+    showToast('🔥 Logged 50 kcal burned');
+  });
+  document.getElementById('qaLogWorkout').addEventListener('click', function(){
+    state.workouts += 1;
+    state.minutes += 20;
+    state.active = Math.min(GOALS.active, state.active + 20);
+    saveState(); renderStats(); renderProfile();
+    showToast('📋 Workout logged!');
+  });
+
+  /* ---------------- PROFILE ---------------- */
+  function renderProfile(){
+    document.getElementById('profileName').textContent = state.name;
+    document.getElementById('avatarInitial').textContent = state.name.charAt(0).toUpperCase();
+    document.getElementById('workoutsCompleted').textContent = state.workouts;
+    document.getElementById('totalMinutes').textContent = state.minutes;
+    document.getElementById('currentStreak').textContent = state.streak;
+  }
+  var profileNameEl = document.getElementById('profileName');
+  var editNameInput = document.getElementById('editNameInput');
+  var editNameBtn = document.getElementById('editNameBtn');
+  editNameBtn.addEventListener('click', function(){
+    var editing = editNameInput.style.display === 'inline-block';
+    if(!editing){
+      editNameInput.value = state.name;
+      editNameInput.style.display = 'inline-block';
+      profileNameEl.style.display = 'none';
+      editNameInput.focus();
+    } else {
+      commitNameEdit();
+    }
+  });
+  function commitNameEdit(){
+    var val = editNameInput.value.trim();
+    if(val.length){
+      state.name = val;
+      saveState();
+      renderProfile();
+    }
+    editNameInput.style.display = 'none';
+    profileNameEl.style.display = 'inline';
+  }
+  editNameInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ commitNameEdit(); showToast('✅ Name updated'); }
+    if(e.key === 'Escape'){ editNameInput.style.display='none'; profileNameEl.style.display='inline'; }
+  });
+  editNameInput.addEventListener('blur', function(){
+    if(editNameInput.style.display !== 'none'){ commitNameEdit(); }
+  });
+
+  /* ---------------- INIT ---------------- */
+  renderStats();
+  renderProfile();
+  updateActiveNav();
+})();
+</script>
+</body>
+</html>
